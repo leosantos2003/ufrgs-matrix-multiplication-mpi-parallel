@@ -10,5 +10,6 @@ matmul-*.out
 matmul-*.err
 docs/
 RELATORIO.md
+figuras-relatorio/
 # Tutorial pessoal de acesso ao PCAD
 /docs/TUTORIAL_HYPE.md

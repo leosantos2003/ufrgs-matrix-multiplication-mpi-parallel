@@ -1,1 +1,9 @@
-Produzir uma implementação MPI de alto desempenho do código C fornecido.
+Ferramenta de IA utilizada:
+
+- GPT-5.6 Luna Light, pela extensão Codex no VSCode.
+
+Prompt utilizado:
+
+- "Produzir uma implementação MPI de alto desempenho do código C fornecido."
+
+Foi fornecido o arquivo "matmul_seq.c" juntamente com o prompt.
