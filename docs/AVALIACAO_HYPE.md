@@ -56,7 +56,26 @@ No mesmo job, as médias sequenciais foram **35,191 ms**, **288,798 ms** e **224
 
 Os dados estão em [`raw.csv`](../results/job-843126/raw.csv), [`summary.csv`](../results/job-843126/summary.csv), [`comparison.csv`](../results/job-843126/comparison.csv), [`metadata.json`](../results/job-843126/metadata.json), [`logs/`](../results/job-843126/logs/) e [`figures/`](../results/job-843126/figures/). O log principal é [`matmul-843126.out`](../matmul-843126.out). Os arquivos em `results/` e os logs Slurm são ignorados pelo Git e devem ser preservados com a entrega.
 
-Para aprofundar a análise, repita a grade em outra alocação e investigue a posição e afinidade efetivas dos ranks. Uma versão instrumentada separada pode medir broadcast, distribuição, cálculo e coleta por rank sem adicionar barreiras entre fases; os máximos por fase não devem ser somados como se fossem necessariamente o máximo do tempo total. Mantenha a versão não instrumentada para a comparação principal.
+## Diagnóstico de fases: job 843149
+
+O job **843149** complementou a comparação principal com executáveis instrumentados, nos nodos `hype1` e `hype3`, para `N = 1024`, 4 e 8 processos e 1 e 2 nodos. As duas versões MPI foram validadas elemento a elemento antes da coleta. Foram cinco medições por configuração; `COMPLETE` e o log principal indicam conclusão da validação, coleta e resumo. A configuração registrada foi `pml=ob1` e `btl=self,vader,tcp`.
+
+Para cada execução, a tabela usa os tempos do **rank com maior tempo total local**, escolhido separadamente em cada repetição. Os valores são médias ± desvios padrão em milissegundos, em dois nodos. Broadcast e distribuição são somados **no mesmo rank e na mesma execução**, antes de calcular média e desvio; não são somados máximos de ranks diferentes.
+
+| Versão | Processos | Broadcast + distribuição | Cálculo aproximado | Coleta | Total |
+|---|---:|---:|---:|---:|---:|
+| Referência | 4 | 112,939 ± 0,814 | 268,843 ± 2,757 | 38,582 ± 0,507 | 420,365 ± 3,388 |
+| Referência | 8 | 300,174 ± 17,754 | 144,609 ± 9,216 | 55,625 ± 20,472 | 500,409 ± 3,224 |
+| Otimizada | 4 | 112,238 ± 0,896 | 86,487 ± 1,578 | 38,690 ± 0,393 | 237,416 ± 1,414 |
+| Otimizada | 8 | 324,299 ± 17,250 | 53,792 ± 4,243 | 29,792 ± 17,947 | 407,883 ± 4,168 |
+
+Na otimizada, de quatro para oito processos, o cálculo aproximado caiu **32,7 ms**, enquanto broadcast mais distribuição aumentaram **212,1 ms**; o total aumentou **170,5 ms**. A referência também apresentou queda do cálculo e aumento dessas duas fases. Nos dois casos havia 2 ranks por nodo com quatro processos e 4 por nodo com oito. A diferença fornece evidência de que comunicação e espera nos coletivos contribuíram para a piora, mas não identifica isoladamente rede, algoritmo MPI, afinidade ou outro fator como causa. Tempos em coletivos podem incluir espera pela chegada dos outros ranks, e os tempos de fases de ranks distintos podem se sobrepor.
+
+Por exemplo, na otimizada com oito processos, o tempo médio do rank 1 no broadcast foi cerca de **12,4 ms** e no `Scatterv` **255,6 ms**; no rank 7, respectivamente, **296,0 ms** e **34,5 ms**. Isso ilustra chegadas e retornos distintos entre ranks, não prova de que uma chamada específica gastou todo esse tempo transferindo dados. A afinidade efetiva não foi registrada no job 843149.
+
+Os resultados individuais estão em [`raw.csv`](../results/phases-job-843149/raw.csv), os tempos agregados por execução em [`runs.csv`](../results/phases-job-843149/runs.csv), o resumo em [`summary.csv`](../results/phases-job-843149/summary.csv) e a configuração em [`metadata.json`](../results/phases-job-843149/metadata.json). A instrumentação introduz chamadas de relógio e foi executada em outra alocação; use o job **843126** para os ganhos principais. O [diagnóstico por fase e afinidade](DIAGNOSTICO_FASES_MPI.md) explica como executar uma nova coleta que também registra as máscaras efetivas.
+
+Ainda é útil repetir a grade em outra alocação e investigar a afinidade efetiva dos ranks. Não some máximos de fases obtidos em ranks diferentes e não atribua a um transporte ou componente específico uma causa que não foi medida.
 
 ## Como repetir o experimento
 

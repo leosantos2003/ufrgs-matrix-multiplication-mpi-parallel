@@ -40,6 +40,10 @@ Acompanhe com `squeue -j ID`; ao terminar, consulte `sacct -j ID`, `matmul-ID.ou
 
 Os dados em `results/` e os logs Slurm são ignorados pelo Git: copie-os e preserve-os com o código exato usado. Evite jobs simultâneos na mesma cópia, pois o script recompila em `build/`. Consulte a [avaliação no Hype](docs/AVALIACAO_HYPE.md) para verificação, interpretação, limitações e próximos passos.
 
+## Investigar os gargalos
+
+O [diagnóstico por fase e afinidade](docs/DIAGNOSTICO_FASES_MPI.md) mede broadcast, distribuição, cálculo e coleta por rank em executáveis instrumentados separados, com validação e resumos próprios. O job 843149 identificou aumento nos tempos de broadcast e distribuição com oito processos em dois nodos. A instrumentação atual também registra as máscaras de afinidade em uma nova coleta, sem substituir os dados do job 843126.
+
 ## Documentação
 
 - [Código MPI](docs/MATMUL_MPI.md): distribuição, comunicação e limites da medição.
