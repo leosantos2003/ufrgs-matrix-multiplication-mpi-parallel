@@ -1,6 +1,6 @@
 # Avaliação no Hype: teste realizado e próximos passos
 
-Este documento registra o teste funcional já coletado no Hype e propõe os próximos experimentos entre [`matmul_seq.c`](../matmul_seq.c) e [`matmul_mpi.c`](../matmul_mpi.c). Os comandos de acesso ao PCAD e de transferência de arquivos estão no [tutorial da Hype](TUTORIAL_HYPE.md).
+Este documento registra o teste funcional já coletado no Hype e propõe os próximos experimentos entre [`matmul_seq.c`](../matmul_seq.c) e [`matmul_mpi.c`](../matmul_mpi.c).
 
 ## Teste realizado
 
@@ -54,7 +54,7 @@ sbatch --time=00:03:00 experiments/slurm.sh
 
 O coletor testa a versão sequencial, MPI com 1, 2 e 4 processos em um nodo e MPI com 2 e 4 processos em dois nodos. Cada configuração tem cinco repetições. O limite de três minutos é uma **estimativa**, não uma garantia: há mais passos `srun` e maior carga que no job 842740. Se ocorrer `TIMEOUT`, consulte o avanço no log e ajuste o tempo para a próxima tentativa. Solicitações menores podem facilitar o encaixe na fila, mas a disponibilidade dos nodos também importa.
 
-Acompanhe com `squeue -j ID` e, depois da conclusão, verifique `sacct`, `matmul-ID.out`, `matmul-ID.err` e `results/job-ID/`, substituindo `ID` pelo número retornado. O arquivo `COMPLETE` confirma o fim da coleta; confira também `summary.csv` e `figures/` para análise e gráficos. O [tutorial](TUTORIAL_HYPE.md) detalha esses passos e a cópia para o computador.
+Acompanhe com `squeue -j ID` e, depois da conclusão, verifique `sacct`, `matmul-ID.out`, `matmul-ID.err` e `results/job-ID/`, substituindo `ID` pelo número retornado. O arquivo `COMPLETE` confirma o fim da coleta; confira também `summary.csv` e `figures/` para análise e gráficos.
 
 ## Coleta com diferentes tamanhos
 

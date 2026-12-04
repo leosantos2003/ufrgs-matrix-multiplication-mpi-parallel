@@ -5,3 +5,5 @@ results/
 experiments/__pycache__/
 matmul-*.out
 matmul-*.err
+# Tutorial pessoal de acesso ao PCAD
+/docs/TUTORIAL_HYPE.md

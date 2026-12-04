@@ -12,13 +12,12 @@ make all
 mpirun -np 4 ./build/matmul_mpi 512
 ```
 
-Os comandos acima são para execução local. Para o PCAD, consulte o [tutorial da Hype](TUTORIAL_HYPE.md); o script [`experiments/slurm.sh`](../experiments/slurm.sh) compila e executa a coleta dentro de um job Slurm.
+Os comandos acima são para execução local. Para o PCAD, o script [`experiments/slurm.sh`](experiments/slurm.sh) compila e executa a coleta dentro de um job Slurm.
 
 ## Documentação
 
-- [Código MPI](MATMUL_MPI.md): dados, distribuição, comunicação e limites da medição.
-- [Teste no Hype e próximos experimentos](AVALIACAO_HYPE.md): resultados do job 842740 e instruções para continuar.
-- [Tutorial da Hype](TUTORIAL_HYPE.md): acesso, cópia, submissão e recuperação dos dados.
-- [Oportunidades de otimização](OPORTUNIDADES_OTIMIZACAO.md): hipóteses e formas de avaliação.
+- [Código MPI](docs/MATMUL_MPI.md): dados, distribuição, comunicação e limites da medição.
+- [Teste no Hype e próximos experimentos](docs/AVALIACAO_HYPE.md): resultados do job 842740 e instruções para continuar.
+- [Oportunidades de otimização](docs/OPORTUNIDADES_OTIMIZACAO.md): hipóteses e formas de avaliação.
 
 Cada job salva dados em `results/job-ID/`: `raw.csv`, `summary.csv`, metadados, logs e gráficos. Essa pasta está ignorada pelo Git; preserve os dados brutos e os logs do Slurm para a entrega.
