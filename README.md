@@ -1,29 +1,24 @@
-### Multiplicação de Matrizes em C: sequencial vs. paralelo com MPI
+# Multiplicação de matrizes: sequencial e MPI
 
-- Matrizes quadradas de dimensão N × N.
-- Elementos do tipo double.
-- Alocação dinâmica e contígua de memória.
-- Inicialização determinística das matrizes.
-- Algoritmo clássico com três laços aninhados.
-- Medição do tempo de execução.
-- Checksum e exportação binária opcional para validação.
+Projeto de Programação Paralela que compara `matmul_seq.c` e `matmul_mpi.c` para matrizes quadradas de `double`. A avaliação coleta tempos em diferentes tamanhos, números de processos e nodos, valida os resultados e gera gráficos de tempo e speedup. A versão MPI otimizada ainda não foi implementada.
 
-Sequencial:
+## Uso rápido
 
-- Compilar: `gcc -O3 -Wall -Wextra matmul_seq.c -o matmul_seq`
-- Rodar: `./matmul_seq 1024`
+Requisitos: GCC, MPI (`mpicc`), Python 3.9 ou superior e R com suporte a PNG e SVG. No PCAD, a compilação e os experimentos devem ocorrer em nodos de computação.
 
-Paralelo:
-
-- Compilar:
-```
-mpicc -O3 -march=native -Wall -Wextra -Wpedantic -std=c11 \
-  matmul_mpi.c -o matmul_mpi
+```bash
+make all
+./build/matmul_seq 512
+mpirun -np 4 ./build/matmul_mpi 512
 ```
 
-- Rodar: `mpirun -np 4 ./matmul_mpi 1024 resultado.bin`
+Os comandos acima são para execução local. Para o PCAD, consulte o [tutorial da Hype](TUTORIAL_HYPE.md); o script [`experiments/slurm.sh`](../experiments/slurm.sh) compila e executa a coleta dentro de um job Slurm.
 
-Prompt utilizado ao GPT-5.6 Luna Light através da extensão Codex no VSCode:
-```
-Produzir uma implementação MPI de alto desempenho do código C fornecido.
-```
+## Documentação
+
+- [Código MPI](MATMUL_MPI.md): dados, distribuição, comunicação e limites da medição.
+- [Teste no Hype e próximos experimentos](AVALIACAO_HYPE.md): resultados do job 842740 e instruções para continuar.
+- [Tutorial da Hype](TUTORIAL_HYPE.md): acesso, cópia, submissão e recuperação dos dados.
+- [Oportunidades de otimização](OPORTUNIDADES_OTIMIZACAO.md): hipóteses e formas de avaliação.
+
+Cada job salva dados em `results/job-ID/`: `raw.csv`, `summary.csv`, metadados, logs e gráficos. Essa pasta está ignorada pelo Git; preserve os dados brutos e os logs do Slurm para a entrega.
