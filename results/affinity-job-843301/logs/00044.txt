@@ -1,0 +1,17 @@
+$ MATMUL_AFFINITY_POLICY=pinned srun --nodes 1 --ntasks 8 --cpus-per-task=1 --distribution=block --cpu-bind=verbose,cores --nodelist=hype2 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_mpi_phases 1024
+
+STDOUT:
+N = 1024
+Processos = 8
+Tempo (segundos) = 0.198365601
+Checksum = 77309180348
+PHASE rank=0 host=hype2 broadcast=0.0070724969999999996 scatter=0.0052118570000000003 compute=0.181987013 gather=0.0040915970000000024 total=0.198363392 cpu_before=7 cpus_before=7 cpu_after=7 cpus_after=7 policy=pinned
+PHASE rank=1 host=hype2 broadcast=0.0070687300000000005 scatter=0.0013485770000000001 compute=0.18175530899999998 gather=0.0050668950000000157 total=0.19524042 cpu_before=6 cpus_before=6 cpu_after=6 cpus_after=6 policy=pinned
+PHASE rank=2 host=hype2 broadcast=0.0070569589999999998 scatter=0.0019699179999999993 compute=0.18206529299999999 gather=0.0048972540000000175 total=0.195990254 cpu_before=5 cpus_before=5 cpu_after=5 cpus_after=5 policy=pinned
+PHASE rank=3 host=hype2 broadcast=0.0070536420000000006 scatter=0.0025901679999999995 compute=0.18243345599999999 gather=0.0041156829999999811 total=0.196193696 cpu_before=4 cpus_before=4 cpu_after=4 cpus_after=4 policy=pinned
+PHASE rank=4 host=hype2 broadcast=0.0067393349999999999 scatter=0.0035373179999999994 compute=0.18384727300000001 gather=0.0027977429999999914 total=0.196922228 cpu_before=3 cpus_before=3 cpu_after=3 cpus_after=3 policy=pinned
+PHASE rank=5 host=hype2 broadcast=0.0070631979999999997 scatter=0.0038448969999999999 compute=0.18278287999999998 gather=0.0034177580000000207 total=0.197109326 cpu_before=2 cpus_before=2 cpu_after=2 cpus_after=2 policy=pinned
+PHASE rank=6 host=hype2 broadcast=0.0067444649999999998 scatter=0.0048490590000000002 compute=0.182288846 gather=0.0038214139999999952 total=0.19770420699999999 cpu_before=1 cpus_before=1 cpu_after=1 cpus_after=1 policy=pinned
+PHASE rank=7 host=hype2 broadcast=0.0070740509999999996 scatter=0.005207324000000001 compute=0.18245582900000001 gather=0.0036278339999999965 total=0.198365601 cpu_before=0 cpus_before=0 cpu_after=0 cpus_after=0 policy=pinned
+
+STDERR:

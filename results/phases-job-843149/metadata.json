@@ -1,0 +1,97 @@
+{
+  "created_utc": "2026-12-04T18:54:24.389557+00:00",
+  "arguments": {
+    "output": "/home/users/lrsantos/trabalho-3-mpi/results/phases-job-843149",
+    "sizes": [
+      1024
+    ],
+    "nodes": [
+      1,
+      2
+    ],
+    "processes": [
+      4,
+      8
+    ],
+    "repetitions": 5,
+    "seed": 2026,
+    "launcher": "slurm",
+    "srun_options": "--mpi=pmix",
+    "mpirun_options": ""
+  },
+  "allocated_hosts": [
+    "hype1",
+    "hype3"
+  ],
+  "hostname": "hype1",
+  "slurm": {
+    "SLURM_JOB_USER": "lrsantos",
+    "SLURM_TASKS_PER_NODE": "40(x2)",
+    "SLURM_JOB_UID": "2273",
+    "SLURM_TASK_PID": "4071359",
+    "SLURM_LOCALID": "0",
+    "SLURM_SUBMIT_DIR": "/home/users/lrsantos/trabalho-3-mpi",
+    "SLURM_JOB_START_TIME": "1796410461",
+    "SLURM_NODE_ALIASES": "(null)",
+    "SLURM_CLUSTER_NAME": "(null)",
+    "SLURM_JOB_END_TIME": "1796411061",
+    "SLURM_CPUS_ON_NODE": "40",
+    "SLURM_JOB_CPUS_PER_NODE": "40(x2)",
+    "SLURM_GTIDS": "0",
+    "SLURM_JOB_PARTITION": "hype",
+    "SLURM_JOB_NUM_NODES": "2",
+    "SLURM_JOBID": "843149",
+    "SLURM_JOB_QOS": "ate 24 h (padrao)",
+    "SLURM_PROCID": "0",
+    "SLURM_CPUS_PER_TASK": "1",
+    "SLURM_TOPOLOGY_ADDR": "hype1",
+    "SLURM_TOPOLOGY_ADDR_PATTERN": "node",
+    "SLURM_SCRIPT_CONTEXT": "prolog_task",
+    "SLURM_WORKING_CLUSTER": "(null):192.168.30.2:6817:9984:109",
+    "SLURM_NODELIST": "hype[1,3]",
+    "SLURM_JOB_ACCOUNT": "gppd",
+    "SLURM_PRIO_PROCESS": "0",
+    "SLURM_NNODES": "2",
+    "SLURM_SUBMIT_HOST": "gppd-hpc",
+    "SLURM_JOB_ID": "843149",
+    "SLURM_NODEID": "0",
+    "SLURM_CONF": "/usr/local/etc/slurm.conf",
+    "SLURM_JOB_NAME": "matmul-fases",
+    "SLURM_NTASKS_PER_NODE": "8",
+    "SLURM_JOB_GID": "501",
+    "SLURM_JOB_NODELIST": "hype[1,3]"
+  },
+  "mpi_environment": {
+    "OMPI_MCA_btl": "self,vader,tcp",
+    "OMPI_MCA_pml": "ob1"
+  },
+  "thread_environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "versions": {
+    "gcc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "mpicc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "mpi": "mpirun (Open MPI) 4.1.4\n\nReport bugs to http://www.open-mpi.org/community/help/",
+    "lscpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  40\nOn-line CPU(s) list:                     0-39\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz\nCPU family:                              6\nModel:                                   63\nThread(s) per core:                      2\nCore(s) per socket:                      10\nSocket(s):                               2\nStepping:                                2\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      102%\nCPU max MHz:                             2301.0000\nCPU min MHz:                             1200.0000\nBogoMIPS:                                4594.81\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm cpuid_fault epb invpcid_single pti intel_ppin ssbd ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm xsaveopt cqm_llc cqm_occup_llc dtherm ida arat pln pts md_clear flush_l1d ibpb_exit_to_user\nVirtualization:                          VT-x\nL1d cache:                               640 KiB (20 instances)\nL1i cache:                               640 KiB (20 instances)\nL2 cache:                                5 MiB (20 instances)\nL3 cache:                                50 MiB (2 instances)\nNUMA node(s):                            2\nNUMA node0 CPU(s):                       0-9,20-29\nNUMA node1 CPU(s):                       10-19,30-39\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             KVM: Mitigation: VMX disabled\nVulnerability L1tf:                      Mitigation; PTE Inversion; VMX conditional cache flushes, SMT vulnerable\nVulnerability Mds:                       Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Meltdown:                  Mitigation; PTI\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace",
+    "build_recipe": "mkdir -p build\nmpicc -O3 -std=c11 -Wall -Wextra -Wpedantic experiments/matmul_mpi_phases.c -o build/matmul_mpi_phases\nmpicc -O3 -std=c11 -Wall -Wextra -Wpedantic -DINSTRUMENT_OPTIMIZED experiments/matmul_mpi_phases.c -o build/matmul_mpi_optimized_phases\ngcc -O3 -std=c11 -Wall -Wextra -Wpedantic matmul_seq.c -o build/matmul_seq"
+  },
+  "sha256": {
+    "matmul_seq.c": "93915b5692eb0ec20b13662e4684b05040b9abc53be03a6ccbd71d3f9c2c5c59",
+    "matmul_mpi.c": "4deedd667fba9df1d7708288ac948d72b3946a4fa903f1823992729eceac74d0",
+    "matmul_mpi_optimized.c": "678f75466d8927b5d9b6df74b3176753c8efe2d896303f8a6aa4409d9ab0b622",
+    "experiments/matmul_mpi_phases.c": "c245c05242c487ccf470150e5ca78944ed060af7b4a8289d11d635b9fa330eae",
+    "experiments/run_phases.py": "f231416238700db1cba70ece6f9935d308a944d42b7aacbcedf090bcb5ad59e0",
+    "experiments/run.py": "be908758cd1618bb5b060524c043cd20ff7aaa6ed4f9d97523685864228b196c",
+    "experiments/slurm_phases.sh": "6ba7c85807465be9171df50af54a8c0ce90fc8b05882f2e5c81ba0f8b8099324",
+    "Makefile": "842f4f6b1510677bdac831b1c39b346e3dd12a8333d96ba24701a0ec899f154f",
+    "build/matmul_seq": "5555e80a27d5ad1952953f007b8a711e07a8778bf44246d46204833862cf8029",
+    "build/matmul_mpi_phases": "8b6813f7d171942d9e50eeecd73546df4574baf2cbc0d4215eb9886dac52c97c",
+    "build/matmul_mpi_optimized_phases": "47c266a482aa634a6d315dc6cf10d637dab4b9efe14b6b50d2324f7b3d55245d"
+  },
+  "node_lscpu": {
+    "hype1": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  40\nOn-line CPU(s) list:                     0-39\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz\nCPU family:                              6\nModel:                                   63\nThread(s) per core:                      2\nCore(s) per socket:                      10\nSocket(s):                               2\nStepping:                                2\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      102%\nCPU max MHz:                             2301.0000\nCPU min MHz:                             1200.0000\nBogoMIPS:                                4594.81\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm cpuid_fault epb invpcid_single pti intel_ppin ssbd ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm xsaveopt cqm_llc cqm_occup_llc dtherm ida arat pln pts md_clear flush_l1d ibpb_exit_to_user\nVirtualization:                          VT-x\nL1d cache:                               640 KiB (20 instances)\nL1i cache:                               640 KiB (20 instances)\nL2 cache:                                5 MiB (20 instances)\nL3 cache:                                50 MiB (2 instances)\nNUMA node(s):                            2\nNUMA node0 CPU(s):                       0-9,20-29\nNUMA node1 CPU(s):                       10-19,30-39\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             KVM: Mitigation: VMX disabled\nVulnerability L1tf:                      Mitigation; PTE Inversion; VMX conditional cache flushes, SMT vulnerable\nVulnerability Mds:                       Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Meltdown:                  Mitigation; PTI\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace",
+    "hype3": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  40\nOn-line CPU(s) list:                     0-39\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz\nCPU family:                              6\nModel:                                   63\nThread(s) per core:                      2\nCore(s) per socket:                      10\nSocket(s):                               2\nStepping:                                2\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      93%\nCPU max MHz:                             2301.0000\nCPU min MHz:                             1200.0000\nBogoMIPS:                                4589.52\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm cpuid_fault epb invpcid_single pti intel_ppin ssbd ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm xsaveopt cqm_llc cqm_occup_llc dtherm ida arat pln pts md_clear flush_l1d ibpb_exit_to_user\nVirtualization:                          VT-x\nL1d cache:                               640 KiB (20 instances)\nL1i cache:                               640 KiB (20 instances)\nL2 cache:                                5 MiB (20 instances)\nL3 cache:                                50 MiB (2 instances)\nNUMA node(s):                            2\nNUMA node0 CPU(s):                       0-9,20-29\nNUMA node1 CPU(s):                       10-19,30-39\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             KVM: Mitigation: VMX disabled\nVulnerability L1tf:                      Mitigation; PTE Inversion; VMX conditional cache flushes, SMT vulnerable\nVulnerability Mds:                       Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Meltdown:                  Mitigation; PTI\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace"
+  }
+}

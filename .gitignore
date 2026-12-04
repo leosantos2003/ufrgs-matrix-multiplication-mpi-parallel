@@ -5,7 +5,6 @@ build/
 /matmul_mpi
 /matmul_mpi_optimized
 /resultado.bin
-results/
 experiments/__pycache__/
 matmul-*.out
 matmul-*.err

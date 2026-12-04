@@ -1,0 +1,13 @@
+$ MATMUL_AFFINITY_POLICY=pinned srun --nodes 2 --ntasks 4 --cpus-per-task=1 --distribution=block --cpu-bind=verbose,cores --nodelist=hype2,hype3 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_mpi_optimized_phases 1024
+
+STDOUT:
+N = 1024
+Processos = 4
+Tempo (segundos) = 0.236540838
+Checksum = 77309180348
+PHASE rank=0 host=hype2 broadcast=0.0035903150000000002 scatter=0.105920609 compute=0.088303195000000001 gather=0.038725930999999991 total=0.23654083800000003 cpu_before=1 cpus_before=1 cpu_after=1 cpus_after=1 policy=pinned
+PHASE rank=1 host=hype2 broadcast=0.058864491999999997 scatter=0.0012290579999999982 compute=0.094348085999999998 gather=0.045184347000000014 total=0.19962684999999999 cpu_before=0 cpus_before=0 cpu_after=0 cpus_after=0 policy=pinned
+PHASE rank=2 host=hype3 broadcast=0.08030785800000001 scatter=0.019927293999999998 compute=0.092523635000000007 gather=0.017459295999999985 total=0.21021885600000001 cpu_before=1 cpus_before=1 cpu_after=1 cpus_after=1 policy=pinned
+PHASE rank=3 host=hype3 broadcast=0.080323886999999997 scatter=0.035937001999999996 compute=0.091181378999999993 gather=0.018838738000000049 total=0.22628226200000001 cpu_before=0 cpus_before=0 cpu_after=0 cpus_after=0 policy=pinned
+
+STDERR:

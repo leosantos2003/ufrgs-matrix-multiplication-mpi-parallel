@@ -1,0 +1,8 @@
+$ '/home/leonardo/UFRGS/UFRGS - Engenharia de Computação/Cadeiras Eletivas/INF01008 - Programação Paralela/trabalho-3-mpi/build/matmul_seq' 32
+
+STDOUT:
+N = 32
+Tempo (segundos) = 0.000057811
+Checksum = 2347744
+
+STDERR:

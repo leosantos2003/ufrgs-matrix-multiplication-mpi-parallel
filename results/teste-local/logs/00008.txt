@@ -1,0 +1,9 @@
+$ mpirun -np 4 '/home/leonardo/UFRGS/UFRGS - Engenharia de Computação/Cadeiras Eletivas/INF01008 - Programação Paralela/trabalho-3-mpi/build/matmul_mpi' 65 /tmp/matmul-verify-u0_uchea/mpi.bin
+
+STDOUT:
+N = 65
+Processos = 4
+Tempo (segundos) = 0.000133722
+Checksum = 19754280
+
+STDERR:

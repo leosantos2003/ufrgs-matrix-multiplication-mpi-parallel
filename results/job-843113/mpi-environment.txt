@@ -1,0 +1,2 @@
+OMPI_MCA_pml=ob1
+OMPI_MCA_btl=self,vader,tcp

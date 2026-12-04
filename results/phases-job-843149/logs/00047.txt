@@ -1,0 +1,13 @@
+$ srun --nodes 2 --ntasks 4 --cpus-per-task=1 --distribution=block --cpu-bind=verbose,cores --nodelist=hype1,hype3 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_mpi_optimized_phases 1024
+
+STDOUT:
+N = 1024
+Processos = 4
+Tempo (segundos) = 0.236830586
+Checksum = 77309180348
+PHASE rank=0 host=hype1 broadcast=0.0034465889999999999 scatter=0.10976664300000001 compute=0.085105441999999989 gather=0.038511344000000003 total=0.23683058600000001
+PHASE rank=1 host=hype1 broadcast=0.063055753999999992 scatter=0.0012366850000000013 compute=0.086360428000000003 gather=0.049431306000000008 total=0.20008477899999999
+PHASE rank=2 host=hype3 broadcast=0.083946971000000009 scatter=0.019501491999999995 compute=0.091077820000000018 gather=0.01569309499999999 total=0.21021995700000001
+PHASE rank=3 host=hype3 broadcast=0.08393639600000001 scatter=0.036060963000000001 compute=0.088683342999999984 gather=0.022338132000000011 total=0.23101944099999999
+
+STDERR:

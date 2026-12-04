@@ -1,0 +1,41 @@
+{
+  "allocated_hosts": [],
+  "created_utc": "2026-12-02T23:50:24.957588+00:00",
+  "arguments": {
+    "output": "/home/leonardo/UFRGS/UFRGS - Engenharia de Computação/Cadeiras Eletivas/INF01008 - Programação Paralela/trabalho-3-mpi/results/teste-local",
+    "sizes": [
+      32,
+      65
+    ],
+    "processes": [
+      1,
+      2,
+      4
+    ],
+    "nodes": [
+      1
+    ],
+    "repetitions": 5,
+    "seed": 2026,
+    "launcher": "local",
+    "srun_options": "",
+    "mpirun_options": ""
+  },
+  "hostname": "leonardo-Inspiron-15-3530",
+  "slurm": {},
+  "versions": {
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "mpicc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "mpi": "mpirun (Open MPI) 4.1.6\n\nReport bugs to http://www.open-mpi.org/community/help/",
+    "lscpu": "Arquitetura:                               x86_64\nModo(s) operacional da CPU:                32-bit, 64-bit\nTamanhos de endereço:                      39 bits physical, 48 bits virtual\nOrdem dos bytes:                           Little Endian\nCPU(s):                                    12\nLista de CPU(s) on-line:                   0-11\nID de fornecedor:                          GenuineIntel\nNome do modelo:                            13th Gen Intel(R) Core(TM) i7-1355U\nFamília da CPU:                            6\nModelo:                                    186\nThread(s) per núcleo:                      2\nNúcleo(s) por soquete:                     10\nSoquete(s):                                1\nStep:                                      3\nCPU(s) MHz de escala:                      81%\nCPU MHz máx.:                              5000,0000\nCPU MHz mín.:                              400,0000\nBogoMIPS:                                  5222,40\nOpções:                                    fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities\nVirtualização:                             VT-x\ncache de L1d:                              352 KiB (10 instâncias)\ncache de L1i:                              576 KiB (10 instâncias)\ncache de L2:                               6,5 MiB (4 instâncias)\ncache de L3:                               12 MiB (1 instância)\nNó(s) de NUMA:                             1\nCPU(s) de nó0 NUMA:                        0-11\nVulnerabilidade Gather data sampling:      Not affected\nVulnerabilidade Ghostwrite:                Not affected\nVulnerabilidade Indirect target selection: Not affected\nVulnerabilidade Itlb multihit:             Not affected\nVulnerabilidade L1tf:                      Not affected\nVulnerabilidade Mds:                       Not affected\nVulnerabilidade Meltdown:                  Not affected\nVulnerabilidade Mmio stale data:           Not affected\nVulnerabilidade Old microcode:             Not affected\nVulnerabilidade Reg file data sampling:    Mitigation; Clear Register File\nVulnerabilidade Retbleed:                  Not affected\nVulnerabilidade Spec rstack overflow:      Not affected\nVulnerabilidade Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerabilidade Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerabilidade Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S\nVulnerabilidade Srbds:                     Not affected\nVulnerabilidade Tsa:                       Not affected\nVulnerabilidade Tsx async abort:           Not affected\nVulnerabilidade Vmscape:                   Mitigation; IBPB before exit to userspace",
+    "build_recipe": "mkdir -p build\ngcc -O3 -std=c11 -Wall -Wextra -Wpedantic matmul_seq.c -o build/matmul_seq\nmpicc -O3 -std=c11 -Wall -Wextra -Wpedantic matmul_mpi.c -o build/matmul_mpi"
+  },
+  "sha256": {
+    "matmul_seq.c": "93915b5692eb0ec20b13662e4684b05040b9abc53be03a6ccbd71d3f9c2c5c59",
+    "matmul_mpi.c": "4deedd667fba9df1d7708288ac948d72b3946a4fa903f1823992729eceac74d0",
+    "build/matmul_seq": "f9f45efb4cc1a7626fd4ce78db79d6175d167485fc62da5f1b84868f537d464c",
+    "build/matmul_mpi": "b5b294dc0402ff132579f27a289dd76e57071af4ad4febc2853db8b220ccad4c",
+    "Makefile": "e0a8f20c118938e1b99fa6cf8a883925b6a14d7fd88cf8ba16c789486d996dc1",
+    "experiments/run.py": "21e9a7510eba8ccfdea2c10d2a7327aac7cfb490502c8b669a80b3c170cdc8fe"
+  }
+}

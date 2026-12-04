@@ -1,0 +1,5 @@
+{
+  "bootstrap_samples": 5000,
+  "seed": 2026,
+  "method": "percentile bootstrap; independent resampling of sequential and MPI times"
+}

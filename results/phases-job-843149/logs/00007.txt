@@ -1,0 +1,13 @@
+$ srun --nodes 2 --ntasks 4 --cpus-per-task=1 --distribution=block --cpu-bind=verbose,cores --nodelist=hype1,hype3 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_mpi_optimized_phases 1024 /tmp/matmul-phases-verify-dorjfxcp/mpi.bin
+
+STDOUT:
+N = 1024
+Processos = 4
+Tempo (segundos) = 0.241201882
+Checksum = 77309180348
+PHASE rank=0 host=hype1 broadcast=0.0035266289999999999 scatter=0.10909112 compute=0.089723109999999995 gather=0.038860172999999998 total=0.24120188200000001
+PHASE rank=1 host=hype1 broadcast=0.062647724000000002 scatter=0.0013110910000000003 compute=0.094765334999999992 gather=0.045405198000000008 total=0.20412992699999999
+PHASE rank=2 host=hype3 broadcast=0.083026741000000001 scatter=0.019446333999999996 compute=0.08882227899999999 gather=0.026098595000000002 total=0.21739449
+PHASE rank=3 host=hype3 broadcast=0.082981133999999998 scatter=0.035963297999999991 compute=0.087765374000000007 gather=0.026724970999999986 total=0.233435262
+
+STDERR:

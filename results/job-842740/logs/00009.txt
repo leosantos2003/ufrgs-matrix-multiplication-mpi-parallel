@@ -1,0 +1,18 @@
+$ srun --nodes 1 --ntasks 1 --cpus-per-task=1 --distribution=block --cpu-bind=cores --nodelist=hype3 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_mpi 32
+
+STDOUT:
+N = 32
+Processos = 1
+Tempo (segundos) = 0.000033199
+Checksum = 2347744
+
+STDERR:
+--------------------------------------------------------------------------
+WARNING: There is at least non-excluded one OpenFabrics device found,
+but there are no active ports detected (or Open MPI was unable to use
+them).  This is most certainly not what you wanted.  Check your
+cables, subnet manager configuration, etc.  The openib BTL will be
+ignored for this job.
+
+  Local host: hype3
+--------------------------------------------------------------------------

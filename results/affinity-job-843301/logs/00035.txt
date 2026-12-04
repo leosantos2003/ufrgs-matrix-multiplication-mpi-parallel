@@ -1,0 +1,13 @@
+$ MATMUL_AFFINITY_POLICY=baseline srun --nodes 1 --ntasks 4 --cpus-per-task=1 --distribution=block --cpu-bind=verbose,cores --nodelist=hype2 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_mpi_optimized_phases 1024
+
+STDOUT:
+N = 1024
+Processos = 4
+Tempo (segundos) = 0.180887768
+Checksum = 77309180348
+PHASE rank=0 host=hype2 broadcast=0.0036282069999999996 scatter=0.010327257999999999 compute=0.14906771400000002 gather=0.017857128 total=0.18088095300000001 cpu_before=7 cpus_before=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39 cpu_after=7 cpus_after=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39 policy=baseline
+PHASE rank=1 host=hype2 broadcast=0.0075553900000000004 scatter=0.0013125790000000003 compute=0.164778011 gather=0.0010315759999999785 total=0.17467792500000001 cpu_before=29 cpus_before=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39 cpu_after=29 cpus_after=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39 policy=baseline
+PHASE rank=2 host=hype2 broadcast=0.011221311999999999 scatter=0.0014369399999999994 compute=0.166227873 gather=0.0009750679999999956 total=0.17986160900000001 cpu_before=20 cpus_before=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39 cpu_after=20 cpus_after=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39 policy=baseline
+PHASE rank=3 host=hype2 broadcast=0.011220156 scatter=0.0027375400000000001 compute=0.148011639 gather=0.018917607000000003 total=0.180887768 cpu_before=6 cpus_before=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39 cpu_after=10 cpus_after=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39 policy=baseline
+
+STDERR:

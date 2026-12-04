@@ -1,0 +1,9 @@
+$ mpirun -np 1 '/home/leonardo/UFRGS/UFRGS - Engenharia de Computação/Cadeiras Eletivas/INF01008 - Programação Paralela/trabalho-3-mpi/build/matmul_mpi' 32
+
+STDOUT:
+N = 32
+Processos = 1
+Tempo (segundos) = 0.000036927
+Checksum = 2347744
+
+STDERR:

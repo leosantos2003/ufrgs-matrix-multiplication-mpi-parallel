@@ -1,0 +1,8 @@
+$ srun --nodes 1 --ntasks 1 --cpus-per-task=1 --distribution=block --cpu-bind=verbose,cores --nodelist=hype3 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_seq 512
+
+STDOUT:
+N = 512
+Tempo (segundos) = 0.279644809
+Checksum = 9663542224
+
+STDERR:

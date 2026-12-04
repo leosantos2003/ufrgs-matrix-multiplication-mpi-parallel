@@ -1,0 +1,17 @@
+$ MATMUL_AFFINITY_POLICY=pinned srun --nodes 1 --ntasks 8 --cpus-per-task=1 --distribution=block --cpu-bind=verbose,cores --nodelist=hype2 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_mpi_optimized_phases 1024 /tmp/matmul-phases-verify-889x5lnq/mpi.bin
+
+STDOUT:
+N = 1024
+Processos = 8
+Tempo (segundos) = 0.163787927
+Checksum = 77309180348
+PHASE rank=0 host=hype2 broadcast=0.0069243630000000002 scatter=0.0058599709999999994 compute=0.14696584899999998 gather=0.0040371080000000115 total=0.163787927 cpu_before=7 cpus_before=7 cpu_after=7 cpus_after=7 policy=pinned
+PHASE rank=1 host=hype2 broadcast=0.0069057299999999997 scatter=0.0014072420000000004 compute=0.14783556 gather=0.004534592000000004 total=0.160683827 cpu_before=6 cpus_before=6 cpu_after=6 cpus_after=6 policy=pinned
+PHASE rank=2 host=hype2 broadcast=0.0069035990000000007 scatter=0.0020612559999999992 compute=0.14741527200000001 gather=0.0050719730000000074 total=0.16145294900000001 cpu_before=5 cpus_before=5 cpu_after=5 cpus_after=5 policy=pinned
+PHASE rank=3 host=hype2 broadcast=0.0065701529999999996 scatter=0.0030648300000000002 compute=0.146390044 gather=0.0056166630000000217 total=0.16164232000000001 cpu_before=4 cpus_before=4 cpu_after=4 cpus_after=4 policy=pinned
+PHASE rank=4 host=hype2 broadcast=0.0064621959999999999 scatter=0.0038651200000000005 compute=0.14895552300000001 gather=0.0030739699999999814 total=0.16235776900000001 cpu_before=3 cpus_before=3 cpu_after=3 cpus_after=3 policy=pinned
+PHASE rank=5 host=hype2 broadcast=0.0069107250000000004 scatter=0.0041359230000000006 compute=0.148906223 gather=0.0025855740000000071 total=0.16253935899999999 cpu_before=2 cpus_before=2 cpu_after=2 cpus_after=2 policy=pinned
+PHASE rank=6 host=hype2 broadcast=0.0069038260000000001 scatter=0.0049584109999999994 compute=0.14807754099999998 gather=0.0032016320000000098 total=0.163142605 cpu_before=1 cpus_before=1 cpu_after=1 cpus_after=1 policy=pinned
+PHASE rank=7 host=hype2 broadcast=0.0069151659999999995 scatter=0.0058616939999999998 compute=0.148225352 gather=0.0027764829999999963 total=0.163779377 cpu_before=0 cpus_before=0 cpu_after=0 cpus_after=0 policy=pinned
+
+STDERR:

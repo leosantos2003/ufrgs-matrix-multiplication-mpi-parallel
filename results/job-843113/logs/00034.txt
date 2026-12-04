@@ -1,0 +1,9 @@
+$ srun --nodes 2 --ntasks 2 --cpus-per-task=1 --distribution=block --cpu-bind=cores --nodelist=hype1,hype2 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_mpi 1024
+
+STDOUT:
+N = 1024
+Processos = 2
+Tempo (segundos) = 0.676449327
+Checksum = 77309180348
+
+STDERR:

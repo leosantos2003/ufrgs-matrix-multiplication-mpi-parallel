@@ -1,0 +1,8 @@
+$ srun --nodes 1 --ntasks 1 --cpus-per-task=1 --distribution=block --cpu-bind=verbose,cores --nodelist=hype2 --mpi=pmix /home/users/lrsantos/trabalho-3-mpi/build/matmul_seq 1024 /tmp/matmul-phases-verify-889x5lnq/seq.bin
+
+STDOUT:
+N = 1024
+Tempo (segundos) = 2.291561411
+Checksum = 77309180348
+
+STDERR:
