@@ -1,6 +1,10 @@
 graphics-material/
 extra-material/
 build/
+/matmul_seq
+/matmul_mpi
+/matmul_mpi_optimized
+/resultado.bin
 results/
 experiments/__pycache__/
 matmul-*.out
