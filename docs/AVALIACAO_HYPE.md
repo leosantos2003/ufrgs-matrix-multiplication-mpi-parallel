@@ -1,6 +1,97 @@
-# Avaliação no Hype: teste realizado e próximos passos
+# Avaliação no Hype: resultados e reprodução
 
-Este documento registra os testes coletados no Hype e propõe os próximos experimentos entre [`matmul_seq.c`](../matmul_seq.c) e [`matmul_mpi.c`](../matmul_mpi.c).
+Este documento apresenta o job **843126**, que comparou [`matmul_seq.c`](../matmul_seq.c), [`matmul_mpi.c`](../matmul_mpi.c) e [`matmul_mpi_optimized.c`](../matmul_mpi_optimized.c), além dos testes anteriores e das instruções para repetir a coleta. Os jobs históricos não incluem a versão otimizada.
+
+## Comparação das três versões: job 843126
+
+A coleta foi executada em `hype3` e `hype5`, com GCC 12.2.0, Open MPI 4.1.4, `pml=ob1` e `btl=self,vader,tcp`. Foram testados `N = 256, 512, 1024`, de um a oito processos e um ou dois nodos nas combinações indicadas abaixo. São **45 configurações e 225 medições**, com cinco repetições cada, além de 45 execuções de validação. Antes das medições, o coletor comparou a matriz completa de cada configuração MPI com a sequencial, usando tolerâncias relativa de `1e-12` e absoluta de `1e-9`; durante a coleta, verificou o checksum em cada execução. Isso verifica as entradas determinísticas utilizadas, não todos os valores possíveis de ponto flutuante.
+
+A existência de `COMPLETE` e `FINISHED` e o log principal confirmam que coleta, análise e gráficos foram concluídos. O arquivo principal de erros está vazio. Os hashes dos fontes e scripts no [`metadata.json`](../results/job-843126/metadata.json) coincidem com os arquivos locais conferidos após a coleta. O comando solicitou afinidade `verbose,cores` e distribuição em blocos, porém o `stderr` dos 270 logs individuais está vazio: **as máscaras e a posição efetiva dos ranks não foram registradas nesses logs**. A alocação registrada foi de dois nodos; não é possível inferir a afinidade efetiva apenas da solicitação.
+
+As tabelas apresentam **média ± desvio padrão em milissegundos**. O ganho é `tempo médio MPI referência / tempo médio MPI otimizada`; acima de 1 favorece a otimizada. Não se trata de speedup sobre o sequencial.
+
+### N = 256
+
+| Nodos | Processos | MPI referência | MPI otimizada | Ganho |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 16,987 ± 0,356 | 7,289 ± 1,376 | 2,331× |
+| 1 | 2 | 9,074 ± 0,167 | 4,709 ± 0,653 | 1,927× |
+| 1 | 4 | 5,590 ± 0,362 | 2,796 ± 0,233 | 2,000× |
+| 1 | 8 | 3,684 ± 0,127 | 2,332 ± 0,265 | 1,579× |
+| 2 | 2 | 18,201 ± 0,160 | 13,271 ± 0,593 | 1,371× |
+| 2 | 4 | 18,072 ± 0,636 | 15,761 ± 0,257 | 1,147× |
+| 2 | 8 | 25,815 ± 0,131 | 24,901 ± 0,555 | 1,037× |
+
+### N = 512
+
+| Nodos | Processos | MPI referência | MPI otimizada | Ganho |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 134,803 ± 1,185 | 56,559 ± 8,018 | 2,383× |
+| 1 | 2 | 69,745 ± 0,383 | 33,884 ± 3,802 | 2,058× |
+| 1 | 4 | 41,062 ± 1,677 | 18,070 ± 0,801 | 2,272× |
+| 1 | 8 | 24,548 ± 0,651 | 13,138 ± 2,193 | 1,869× |
+| 2 | 2 | 104,372 ± 1,471 | 60,102 ± 0,901 | 1,737× |
+| 2 | 4 | 75,837 ± 1,258 | 55,125 ± 0,589 | 1,376× |
+| 2 | 8 | 108,700 ± 1,026 | 96,915 ± 1,512 | 1,122× |
+
+### N = 1024
+
+| Nodos | Processos | MPI referência | MPI otimizada | Ganho |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 1074,481 ± 0,813 | 355,629 ± 10,243 | 3,021× |
+| 1 | 2 | 546,156 ± 2,520 | 186,637 ± 5,810 | 2,926× |
+| 1 | 4 | 311,972 ± 22,093 | 167,940 ± 30,591 | 1,858× |
+| 1 | 8 | 190,751 ± 5,166 | 121,139 ± 27,524 | 1,575× |
+| 2 | 2 | 677,190 ± 1,552 | 313,009 ± 4,557 | 2,163× |
+| 2 | 4 | 421,872 ± 4,993 | 238,857 ± 5,561 | 1,766× |
+| 2 | 8 | 500,409 ± 8,461 | 401,430 ± 6,501 | 1,247× |
+
+A versão otimizada foi mais rápida em média nas **21 configurações**, com ganho de **1,037× a 3,021×**. O maior ganho foi em `N = 1024`, um nodo e um processo: 1074,481 ms para 355,629 ms. O menor ocorreu em `N = 256`, dois nodos e oito processos: 25,815 ms para 24,901 ms, uma redução de aproximadamente **3,5%**. Não houve configuração cuja média da otimizada fosse maior neste job; isso não garante ganho em outros ambientes ou execuções.
+
+Em dois nodos, a versão otimizada ficou mais lenta com oito processos do que com quatro em todos os tamanhos: aproximadamente **58%**, **76%** e **68%** para `N = 256`, `512` e `1024`, respectivamente. Para `N = 1024`, passou de 238,857 ms a 401,430 ms. A referência também teve essa piora nos três tamanhos. Custos de comunicação, sincronização, afinidade e distribuição dos processos são hipóteses plausíveis, mas os tempos totais não identificam a causa. Em um nodo, para `N = 1024`, a otimizada caiu de 355,629 ms com um processo para 121,139 ms com oito: cerca de **2,94×** em relação a sua própria execução com um processo.
+
+A variabilidade merece atenção: em `N = 1024`, um nodo e oito processos, as cinco medições otimizadas ficaram entre aproximadamente **97,4 ms e 168,8 ms**, com média 121,139 ms e desvio padrão 27,524 ms. Nenhuma medição foi descartada. Os intervalos bootstrap em `comparison.csv` usam reamostragem independente e apenas cinco observações por grupo; uma única alocação não caracteriza a variação entre nodos ou horários.
+
+No mesmo job, as médias sequenciais foram **35,191 ms**, **288,798 ms** e **2240,388 ms**, para `N = 256`, `512` e `1024`. O speedup sobre o sequencial consta em [`summary.csv`](../results/job-843126/summary.csv), mas combina paralelismo, custos de comunicação e diferenças de acesso à memória e de região cronometrada. A comparação direta das duas versões MPI preserva a mesma entrada, saída e região medida.
+
+Os dados estão em [`raw.csv`](../results/job-843126/raw.csv), [`summary.csv`](../results/job-843126/summary.csv), [`comparison.csv`](../results/job-843126/comparison.csv), [`metadata.json`](../results/job-843126/metadata.json), [`logs/`](../results/job-843126/logs/) e [`figures/`](../results/job-843126/figures/). O log principal é [`matmul-843126.out`](../matmul-843126.out). Os arquivos em `results/` e os logs Slurm são ignorados pelo Git e devem ser preservados com a entrega.
+
+Para aprofundar a análise, repita a grade em outra alocação e investigue a posição e afinidade efetivas dos ranks. Uma versão instrumentada separada pode medir broadcast, distribuição, cálculo e coleta por rank sem adicionar barreiras entre fases; os máximos por fase não devem ser somados como se fossem necessariamente o máximo do tempo total. Mantenha a versão não instrumentada para a comparação principal.
+
+## Como repetir o experimento
+
+Atualize a cópia do projeto no PCAD com os três fontes, `Makefile`, `experiments/` e documentação. Antes de submeter, confira que a cópia inclui também os arquivos novos, que podem não estar sob controle de versão. Os resultados anteriores não devem ser sobrescritos. Carregue, se necessário, módulos que forneçam GCC, Open MPI, Python 3.9+ e R com suporte a PNG e SVG. Execute na raiz do projeto:
+
+```bash
+export SIZES=256,512,1024
+export PROCESSES=1,2,4,8
+export NODES=1,2
+export REPETITIONS=5
+export SRUN_OPTIONS=--mpi=pmix
+export OMPI_MCA_pml=ob1
+export OMPI_MCA_btl=self,vader,tcp
+sbatch --time=00:10:00 experiments/slurm.sh
+```
+
+O script solicita dois nodos exclusivos, até oito tarefas por nodo e uma CPU por tarefa; compila as três versões dentro da alocação. Para cada tamanho, executa o sequencial em um nodo, e ambas as versões MPI com 1, 2, 4 e 8 processos em um nodo e 2, 4 e 8 em dois nodos. São 45 configurações, com cinco repetições cada: **225 medições**, além de 45 execuções de validação. O coletor compara todas as matrizes MPI com a sequencial, elemento a elemento (`rel_tol=1e-12`, `abs_tol=1e-9`), antes de medir; depois, verifica o checksum de cada execução medida. A ordem das configurações é embaralhada em cada repetição com semente registrada. A execução em um nodo usa o primeiro host da alocação; os comandos solicitam afinidade a cores e distribuição em blocos. O comando solicita também a impressão das máscaras de afinidade. No job 843126, porém, os logs individuais não as registraram; confira a afinidade e a posição efetivas por um diagnóstico apropriado antes de tirar conclusões sobre elas.
+
+O limite de dez minutos é uma estimativa; inclui compilação, validação, medições, análise e gráficos, mas depende da alocação e da máquina. Se o job atingir `TIMEOUT`, preserve a coleta parcial e submeta um novo job com limite maior. As variáveis MPI reproduzem a configuração TCP dos jobs 843111–843114; ela permitiu a coleta, mas não demonstra ser a rede mais rápida nem resolve a causa original da falha multinodo. Verifique a recomendação do PCAD. Não execute jobs simultâneos na mesma cópia: todos recompilam os mesmos executáveis.
+
+Anote o ID devolvido pelo `sbatch` e substitua `ID` nos comandos:
+
+```bash
+squeue -j ID
+sacct -j ID --format=JobID,State,ExitCode,Elapsed,NodeList
+cat matmul-ID.err
+cat matmul-ID.out
+ls results/job-ID
+```
+
+`COMPLETE` marca o fim da coleta, enquanto `FINISHED` marca também a conclusão da análise e dos gráficos. Verifique o estado do Slurm, ambos os marcadores e os logs: cada execução tem saída e erros em `logs/`. Falhas durante uma execução interrompem a coleta; se o processo for interrompido antes de concluir, sua saída capturada pode não ter sido gravada. `raw.csv` contém os dados individuais; `summary.csv`, média, desvio padrão e speedup sobre o sequencial; `comparison.csv`, médias das versões MPI e ganho `média da referência / média da otimizada`, com intervalo bootstrap; `figures/`, gráficos de tempos, speedups, ganhos e sequências; `metadata.json`, configurações, variáveis MPI, comandos de compilação planejados e hashes. O bootstrap reamostra independentemente os grupos e cinco observações não caracterizam todas as fontes de variação.
+
+O tempo MPI é o máximo entre ranks da região com broadcast, distribuição, cálculo e coleta; o sequencial mede apenas a multiplicação e usa acesso a `B` diferente. Assim, o speedup sobre o sequencial não mede apenas o paralelismo. A comparação entre as duas versões MPI mantém entrada, saída e região medida equivalentes; razão de ganho acima de 1 favorece a otimizada, abaixo de 1 favorece a referência. Examine todas as configurações, inclusive as sem ganho. Os tempos totais não isolam comunicação e cálculo; use medições por fase ou ferramentas apropriadas antes de atribuir causas. Uma única alocação não estabelece a variabilidade entre nodos ou horários.
+
+`results/`, `matmul-*.out` e `matmul-*.err` são ignorados pelo Git. Preserve-os junto com os fontes e scripts exatos identificados pelos hashes. Para a entrega, ainda serão necessários `prompts.txt` com a ferramenta e os prompts reais, dados brutos e relatório PDF; não invente esse histórico. A descrição da otimização e testes locais está em [Otimização do núcleo local](OTIMIZACAO_NUCLEO_LOCAL.md).
 
 ## Teste realizado
 
@@ -62,26 +153,9 @@ Com a mesma quantidade de processos, dois nodos apresentaram tempos médios cerc
 
 O resultado de `N = 32` é útil como contraste, mas usou outros nodos e seleção padrão de comunicação; o job de `N = 512` registrou TCP explícito. Essas diferenças devem acompanhar qualquer comparação entre os dois testes.
 
-### Como reproduzir o piloto
+### Reprodução do piloto
 
-Para reproduzir o piloto com a configuração registrada, na raiz do projeto **no PCAD**, execute:
-
-```bash
-cd ~/trabalho-3-mpi
-export SIZES=512
-export PROCESSES=1,2,4
-export NODES=1,2
-export REPETITIONS=5
-export SRUN_OPTIONS=--mpi=pmix
-export OMPI_MCA_pml=ob1
-export OMPI_MCA_btl=self,vader,tcp
-
-sbatch --time=00:03:00 experiments/slurm.sh
-```
-
-O coletor testa a versão sequencial, MPI com 1, 2 e 4 processos em um nodo e MPI com 2 e 4 processos em dois nodos. Cada configuração tem cinco repetições. O limite de três minutos é uma **estimativa**, não uma garantia: há mais passos `srun` e maior carga que no job 842740. Se ocorrer `TIMEOUT`, consulte o avanço no log e ajuste o tempo para a próxima tentativa. Solicitações menores podem facilitar o encaixe na fila, mas a disponibilidade dos nodos também importa.
-
-Acompanhe com `squeue -j ID` e, depois da conclusão, verifique `sacct`, `matmul-ID.out`, `matmul-ID.err` e `results/job-ID/`, substituindo `ID` pelo número retornado. O arquivo `COMPLETE` confirma o fim da coleta; confira também `summary.csv` e `figures/` para análise e gráficos.
+A configuração histórica está descrita acima. Para repetir a grade com o coletor atual, siga o roteiro do experimento final e ajuste `SIZES=512` e `PROCESSES=1,2,4`. O coletor atual também mede a versão otimizada, portanto a execução não é idêntica ao job histórico.
 
 ## Piloto com N = 1024
 
@@ -110,7 +184,7 @@ Na comparação com `N = 512`, a diferença entre tempos em dois e um nodo dimin
 
 O job **843114** concluiu a coleta no Hype usando `hype1` e `hype2`, para `N = 256, 512, 1024`, 1, 2, 4 e 8 processos e todas as combinações válidas de um e dois nodos. São 24 configurações, cada uma com cinco repetições, totalizando **120 medições**. Antes delas, o coletor comparou a matriz completa de cada configuração MPI com a versão sequencial. Os checksums permaneceram consistentes em cada tamanho.
 
-O ambiente registrado inclui GCC 12.2.0 e Open MPI 4.1.4. As opções `pml=ob1` e `btl=self,vader,tcp` constam em um [registro manual](../results/job-843114/mpi-environment.txt), pois o coletor ainda não salva automaticamente essas variáveis. Trata-se de uma única alocação nos mesmos dois nodos: a estabilidade entre suas repetições não demonstra que o desempenho será igual em outros pares ou horários.
+O ambiente registrado inclui GCC 12.2.0 e Open MPI 4.1.4. As opções `pml=ob1` e `btl=self,vader,tcp` constam em um [registro manual](../results/job-843114/mpi-environment.txt), pois o coletor usado naquele job não salvava automaticamente essas variáveis. O coletor atual as registra no `metadata.json`. Trata-se de uma única alocação nos mesmos dois nodos: a estabilidade entre suas repetições não demonstra que o desempenho será igual em outros pares ou horários.
 
 Tempos médios ± desvios padrão **em milissegundos**:
 
@@ -131,32 +205,9 @@ Em um nodo, aumentar a quantidade de processos diminuiu o tempo nos três tamanh
 
 Em dois nodos, oito processos foram mais lentos que quatro nos três tamanhos: cerca de **51%** em `N = 256`, **46%** em `N = 512` e **17,5%** em `N = 1024`. Para `N = 1024`, esse comportamento já havia aparecido no piloto 843113, que usou o mesmo par de nodos. Comunicação, distribuição e afinidade dos ranks e algoritmos coletivos são hipóteses a investigar; os tempos atuais não separam comunicação de cálculo e não comprovam qual fator é responsável.
 
-### Reprodução da referência
+### Reprodução da grade
 
-Para repetir essa grade no PCAD, após conferir a configuração de rede recomendada e o limite de tempo da partição:
-
-```bash
-cd ~/trabalho-3-mpi
-export SIZES=256,512,1024
-export PROCESSES=1,2,4,8
-export NODES=1,2
-export REPETITIONS=5
-export SRUN_OPTIONS=--mpi=pmix
-export OMPI_MCA_pml=ob1
-export OMPI_MCA_btl=self,vader,tcp
-
-sbatch --time=00:03:00 experiments/slurm.sh
-```
-
-O limite é uma estimativa, não uma garantia. A reserva inclui compilação, validação, inicialização dos passos, medições e geração dos resultados. Se ocorrer `TIMEOUT`, preserve os logs e ajuste o limite. Para mais de oito processos em um nodo, ajuste também os recursos do script. Evite jobs simultâneos na mesma pasta, pois ambos recompilam os executáveis em `build/`.
-
-## Próxima etapa: versão otimizada
-
-1. Preserve `matmul_mpi.c` como referência gerada por IA e desenvolva a versão otimizada em um arquivo separado.
-2. Investigue o custo de broadcast, distribuição, cálculo local e coleta. Em uma versão instrumentada separada, meça as fases por rank e agregue as estatísticas fora da região principal; não some máximos de fases como se fossem necessariamente o tempo total, nem insira barreiras que alterem o comportamento sem necessidade.
-3. Escolha e teste otimizações guiadas pelos resultados, preservando o contrato de entrada, o resultado completo e a definição do tempo. O documento [Oportunidades de otimização](OPORTUNIDADES_OTIMIZACAO.md) reúne hipóteses e compromissos.
-4. Amplie o `Makefile` e os scripts de coleta para incluir a terceira versão e validar cada matriz elemento a elemento contra a versão sequencial. Os scripts atuais comparam apenas as versões sequencial e MPI gerada por IA.
-5. Execute novamente as duas versões MPI nas mesmas configurações e condições, com pelo menos cinco repetições por configuração. Compare a média de tempos e calcule o ganho como `tempo médio da versão IA / tempo médio da otimizada`. Inclua casos em que a otimizada não vencer e investigue as diferenças.
+A grade de tamanhos, processos e nodos deste job é a mesma do experimento final descrito no início. A coleta atual inclui a versão otimizada e novos produtos de análise; compare as versões na mesma nova alocação, em vez de combinar diretamente medições de jobs distintos.
 
 ## O que comparar e registrar
 
@@ -166,4 +217,4 @@ O limite é uma estimativa, não uma garantia. A reserva inclui compilação, va
 - Registre nodos, alocação, versão MPI, compiladores, flags, afinidade e eventuais avisos. Não misture resultados de ambientes diferentes sem identificá-los.
 - Trate custos de comunicação, balanceamento, memória e sincronização como hipóteses até medi-los ou obter evidências adicionais. Apresente cenários sem ganho também.
 
-A futura comparação da versão MPI otimizada com a versão gerada por IA exige uma terceira implementação e adaptação do coletor. Ela deverá usar o mesmo problema, entrada, recursos, contrato de saída e definição de tempo; ainda não é possível calcular esse ganho com os dados atuais.
+Os resultados históricos apresentados aqui não permitem calcular o ganho da versão otimizada: use [`comparison.csv` do job 843126](../results/job-843126/comparison.csv) para essa comparação.

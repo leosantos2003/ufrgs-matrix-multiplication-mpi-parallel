@@ -1,6 +1,6 @@
 # Como funciona `matmul_mpi.c`
 
-O arquivo [`matmul_mpi.c`](../matmul_mpi.c) implementa `C = A × B` para matrizes quadradas `N × N` de `double`, usando MPI e decomposição por linhas. A matriz é armazenada de forma contígua, em ordem de linhas. A implementação foi gerada por IA e é a referência paralela atual; ela ainda não é a versão otimizada pelos alunos.
+O arquivo [`matmul_mpi.c`](../matmul_mpi.c) implementa `C = A × B` para matrizes quadradas `N × N` de `double`, usando MPI e decomposição por linhas. A matriz é armazenada de forma contígua, em ordem de linhas. A implementação foi gerada por IA e é a referência paralela; a alteração feita na versão otimizada está descrita em [Otimização do núcleo local](OTIMIZACAO_NUCLEO_LOCAL.md).
 
 ## Entrada e inicialização
 

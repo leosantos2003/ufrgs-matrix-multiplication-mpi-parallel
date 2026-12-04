@@ -45,7 +45,7 @@ export OMPI_MCA_btl=self,vader,tcp
 
 O job **843111** concluiu em **31 segundos**, com cinco repetições para `N = 512`, processos 1, 2 e 4 e combinações válidas de um e dois nodos. A validação, a coleta, o resumo e os gráficos terminaram; os nodos registrados foram `hype1` e `hype2`. Os arquivos locais estão em [`results/job-843111/`](../results/job-843111/) e a saída principal em [`matmul-843111.out`](../matmul-843111.out).
 
-O coletor atual **não registra automaticamente** as variáveis `OMPI_MCA_*` em `metadata.json`. A configuração acima foi registrada manualmente em [`mpi-environment.txt`](../results/job-843111/mpi-environment.txt), conforme os comandos solicitados para a submissão; esse registro não é uma captura automática do ambiente do job. Para futuras coletas, salve a configuração efetivamente utilizada junto com os dados e mantenha-a consistente nas comparações. A pasta `results/` e os logs principais estão ignorados pelo Git e devem ser preservados separadamente.
+O coletor usado naquele job **não registrava automaticamente** as variáveis `OMPI_MCA_*` em `metadata.json`. A configuração acima foi registrada manualmente em [`mpi-environment.txt`](../results/job-843111/mpi-environment.txt), conforme os comandos solicitados para a submissão; esse registro não é uma captura automática do ambiente do job. O coletor atual registra essas variáveis: o [`metadata.json` do job 843126](../results/job-843126/metadata.json) confirma `pml=ob1` e `btl=self,vader,tcp` no ambiente do coletor. A pasta `results/` e os logs principais estão ignorados pelo Git e devem ser preservados separadamente.
 
 ## Como repetir o diagnóstico
 

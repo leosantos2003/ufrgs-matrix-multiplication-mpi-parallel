@@ -1,6 +1,6 @@
 # Oportunidades de otimização da multiplicação de matrizes MPI
 
-Este documento analisa a implementação atual em [`matmul_mpi.c`](../matmul_mpi.c), usada como referência MPI gerada por IA, e propõe caminhos para uma futura versão otimizada. As oportunidades abaixo são **hipóteses fundamentadas na estrutura do código**, não ganhos já medidos. Sua importância depende do tamanho da matriz, da quantidade de processos, da topologia dos nodos e da instalação MPI do PCAD.
+Este documento reúne as oportunidades identificadas na implementação de referência [`matmul_mpi.c`](../matmul_mpi.c). A versão otimizada já implementa uma alteração do núcleo local que calcula quatro elementos por vez, descrita em [Otimização do núcleo local](OTIMIZACAO_NUCLEO_LOCAL.md); os resultados do job 843126 estão em [Avaliação no Hype](AVALIACAO_HYPE.md). As demais oportunidades e as explicações de gargalos abaixo são **hipóteses fundamentadas na estrutura do código**, não ganhos ou causas comprovados. Sua importância depende do tamanho da matriz, da quantidade de processos, da topologia dos nodos e da instalação MPI do PCAD.
 
 ## Situação atual
 
@@ -109,7 +109,9 @@ O trabalho aritmético é aproximadamente proporcional a `N³`; em uma divisão 
 
 **Como verificar:** apresentar tanto a métrica atual, para continuidade com a referência, quanto uma métrica de ponta a ponta definida igualmente para as versões. Documentar exatamente o que cada tempo inclui.
 
-## Ordem sugerida de investigação
+## Plano de investigação e situação atual
+
+O plano abaixo orientou a avaliação: a referência foi medida, o núcleo local foi alterado e a comparação com a versão otimizada foi realizada no job 843126. A medição das fases e a investigação de afinidade, comunicação e variação entre alocações continuam pertinentes.
 
 1. **Estabelecer a referência no Hype:** medir a implementação atual para diferentes tamanhos, processos e quantidades de nodos, com pelo menos cinco repetições por configuração. Guardar médias, desvios padrão, dados brutos e ambiente.
 2. **Instrumentar antes de concluir:** registrar tempos locais do broadcast, distribuição, cálculo e coleta, além do tempo total original. Reduzir estatísticas por fase fora da região principal, sem acrescentar barreiras entre fases; chamadas MPI podem incluir espera por outros ranks. O máximo de cada fase pode ocorrer em ranks diferentes, portanto a soma desses máximos não equivale necessariamente ao máximo do tempo total.
@@ -117,4 +119,4 @@ O trabalho aritmético é aproximadamente proporcional a `N³`; em uma divisão 
 4. **Investigar comunicação e memória conforme os dados:** testar colocação NUMA, compartilhamento por nodo, painéis ou distribuição bidimensional quando os resultados indicarem limitação de comunicação ou memória. Medir cada mudança isoladamente antes de combiná-las.
 5. **Comparar a versão final com a MPI gerada por IA:** para cada configuração, calcular o ganho como `tempo médio MPI da IA / tempo médio MPI otimizado`; valores maiores que 1 indicam aceleração. Alternativamente, reportar a redução percentual do tempo como `100 × (tempo IA − tempo otimizado) / tempo IA`, identificando a métrica. Usar o mesmo problema, entrada, recursos, afinidade, política de threads, critério de saída e limites de medição. Mostrar também casos sem ganho.
 
-Validar a matriz completa contra a implementação sequencial para todos os tamanhos e configurações considerados, inclusive bordas de blocos e divisões irregulares. O fluxo atual descrito na [avaliação no Hype](AVALIACAO_HYPE.md) faz validação elemento a elemento antes das medições e registra o checksum de cada execução; ele precisará ser estendido para incluir uma terceira implementação. Medições locais de teste funcional não substituem os experimentos no Hype.
+Validar a matriz completa contra a implementação sequencial para todos os tamanhos e configurações considerados, inclusive bordas de blocos e divisões irregulares. O fluxo atual descrito na [avaliação no Hype](AVALIACAO_HYPE.md) valida as duas versões MPI elemento a elemento antes das medições e registra o checksum de cada execução. Os testes locais cobriram também dimensões irregulares; eles não substituem os experimentos no Hype.

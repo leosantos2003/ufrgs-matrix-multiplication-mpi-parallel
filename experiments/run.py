@@ -82,9 +82,9 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     logs = output / 'logs'
     logs.mkdir()
-    seq = ROOT / 'build/matmul_seq'
-    mpi = ROOT / 'build/matmul_mpi'
-    if not seq.is_file() or not mpi.is_file():
+    programs = {'seq': ROOT / 'build/matmul_seq', 'mpi': ROOT / 'build/matmul_mpi',
+                'mpi_optimized': ROOT / 'build/matmul_mpi_optimized'}
+    if not all(path.is_file() for path in programs.values()):
         raise ValueError('compile primeiro com make')
     def sha(path):
         return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -99,12 +99,18 @@ def main():
         'allocated_hosts': hosts,
         'created_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
         'arguments': vars(args) | {'output': str(output)},
+        'versions_tested': list(programs),
         'hostname': socket.gethostname(),
         'slurm': {k: v for k, v in os.environ.items() if k.startswith('SLURM_')},
+        'mpi_environment': {k: v for k, v in os.environ.items() if k.startswith(('OMPI_MCA_', 'PMIX_MCA_'))},
+        'thread_environment': {'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1'},
         'versions': {'gcc': capture(['gcc', '--version']), 'mpicc': capture(['mpicc', '--version']),
                      'mpi': capture(['mpirun', '--version']), 'lscpu': capture(['lscpu']),
                      'build_recipe': capture(['make', '-n', '-B', 'all'])},
-        'sha256': {str(p.relative_to(ROOT)): sha(p) for p in [ROOT / 'matmul_seq.c', ROOT / 'matmul_mpi.c', seq, mpi, ROOT / 'Makefile', Path(__file__)]},
+        'sha256': {str(p.relative_to(ROOT)): sha(p) for p in
+                   [ROOT / 'matmul_seq.c', ROOT / 'matmul_mpi.c', ROOT / 'matmul_mpi_optimized.c',
+                    *programs.values(), ROOT / 'Makefile', Path(__file__), ROOT / 'experiments/slurm.sh',
+                    ROOT / 'experiments/analyze.py', ROOT / 'experiments/plot.R']},
     }
     if hosts:
         metadata['node_lscpu'] = {host: capture(['srun', '--nodes=1', '--ntasks=1',
@@ -114,9 +120,9 @@ def main():
     env.update(OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
     srun_extra, mpirun_extra = shlex.split(args.srun_options), shlex.split(args.mpirun_options)
     def launch(version, n, nodes, processes, matrix=None):
-        program = seq if version == 'seq' else mpi
+        program = programs[version]
         prefix = (['srun', '--nodes', str(nodes), '--ntasks', str(processes), '--cpus-per-task=1',
-                   '--distribution=block', '--cpu-bind=cores', '--nodelist=' + ','.join(hosts[:nodes])] + srun_extra if args.launcher == 'slurm'
+                   '--distribution=block', '--cpu-bind=verbose,cores', '--nodelist=' + ','.join(hosts[:nodes])] + srun_extra if args.launcher == 'slurm'
                   else ([] if version == 'seq' else ['mpirun', '-np', str(processes)] + mpirun_extra))
         cmd = prefix + [str(program), str(n)] + ([str(matrix)] if matrix else [])
         return cmd
@@ -144,16 +150,17 @@ def main():
             a, b = tmp / 'seq.bin', tmp / 'mpi.bin'
             _, checksums[n] = execute(launch('seq', n, 1, 1, a), f'validação seq N={n}')
             for _, nodes, p in (x for x in configs if x[0] == n):
-                _, check = execute(launch('mpi', n, nodes, p, b), f'validação MPI N={n}, nodos={nodes}, p={p}')
-                compare_files(a, b, n)
-                if not math.isclose(check, checksums[n], rel_tol=1e-12, abs_tol=1e-9):
-                    raise ValueError('checksum de validação divergente')
+                for version in ('mpi', 'mpi_optimized'):
+                    _, check = execute(launch(version, n, nodes, p, b), f'validação {version} N={n}, nodos={nodes}, p={p}')
+                    compare_files(a, b, n)
+                    if not math.isclose(check, checksums[n], rel_tol=1e-12, abs_tol=1e-9):
+                        raise ValueError('checksum de validação divergente')
     fields = ['timestamp_utc', 'version', 'n', 'nodes', 'processes', 'repetition', 'seconds', 'checksum', 'log']
     with (output / 'raw.csv').open('x', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         for rep in range(1, args.repetitions + 1):
-            jobs = [('seq', n, 1, 1) for n in args.sizes] + [('mpi', *c) for c in configs]
+            jobs = [('seq', n, 1, 1) for n in args.sizes] + [(v, *c) for v in ('mpi', 'mpi_optimized') for c in configs]
             random.Random(args.seed + rep).shuffle(jobs)
             for version, n, nodes, p in jobs:
                 seconds, check = execute(launch(version, n, nodes, p), f'repetição {rep}: {version} N={n}, nodos={nodes}, p={p}')

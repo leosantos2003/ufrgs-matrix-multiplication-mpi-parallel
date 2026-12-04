@@ -21,7 +21,11 @@ def main():
         raise ValueError('coleta incompleta: arquivo COMPLETE ausente')
     if args.bootstrap < 1000:
         raise ValueError('use pelo menos 1000 amostras bootstrap')
-    config = json.loads((directory / 'metadata.json').read_text())['arguments']
+    metadata = json.loads((directory / 'metadata.json').read_text())
+    config = metadata['arguments']
+    versions = metadata.get('versions_tested', ['seq', 'mpi'])
+    if versions not in (['seq', 'mpi'], ['seq', 'mpi', 'mpi_optimized']):
+        raise ValueError('lista de versões inesperada em metadata.json')
     groups = {}
     with (directory / 'raw.csv').open(newline='') as f:
         for row in csv.DictReader(f):
@@ -33,7 +37,8 @@ def main():
                 raise ValueError(f'repetição duplicada: {key}, {rep}')
             groups[key][rep] = value
     expected = {('seq', n, 1, 1) for n in config['sizes']}
-    expected |= {('mpi', n, node, p) for n in config['sizes'] for node in config['nodes']
+    expected |= {(version, n, node, p) for version in versions if version != 'seq'
+                 for n in config['sizes'] for node in config['nodes']
                  for p in config['processes'] if p >= node}
     if set(groups) != expected or any(set(g) != set(range(1, config['repetitions'] + 1)) for g in groups.values()):
         raise ValueError('configurações ou repetições ausentes/inesperadas em raw.csv')
@@ -48,7 +53,7 @@ def main():
             row = dict(version=version, n=n, nodes=nodes, processes=p, samples=len(values),
                        mean_seconds=statistics.mean(values), sd_seconds=statistics.stdev(values),
                        speedup='', speedup_ci_low='', speedup_ci_high='')
-            if version == 'mpi':
+            if version != 'seq':
                 baseline = list(groups[('seq', n, 1, 1)].values())
                 ratios = sorted(statistics.mean(rng.choices(baseline, k=len(baseline))) /
                                 statistics.mean(rng.choices(values, k=len(values))) for _ in range(args.bootstrap))
@@ -56,8 +61,25 @@ def main():
                            speedup_ci_low=ratios[int(0.025 * (args.bootstrap - 1))],
                            speedup_ci_high=ratios[int(0.975 * (args.bootstrap - 1))])
             writer.writerow(row)
+    if 'mpi_optimized' in versions:
+        fields = ['n', 'nodes', 'processes', 'samples', 'reference_mean_seconds', 'reference_sd_seconds',
+                  'optimized_mean_seconds', 'optimized_sd_seconds', 'gain', 'gain_ci_low', 'gain_ci_high']
+        with (directory / 'comparison.csv').open('w', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader()
+            for _, n, nodes, p in sorted(k for k in groups if k[0] == 'mpi'):
+                ref = list(groups[('mpi', n, nodes, p)].values())
+                opt = list(groups[('mpi_optimized', n, nodes, p)].values())
+                ratios = sorted(statistics.mean(rng.choices(ref, k=len(ref))) /
+                                statistics.mean(rng.choices(opt, k=len(opt))) for _ in range(args.bootstrap))
+                writer.writerow(dict(n=n, nodes=nodes, processes=p, samples=len(ref),
+                                     reference_mean_seconds=statistics.mean(ref), reference_sd_seconds=statistics.stdev(ref),
+                                     optimized_mean_seconds=statistics.mean(opt), optimized_sd_seconds=statistics.stdev(opt),
+                                     gain=statistics.mean(ref) / statistics.mean(opt),
+                                     gain_ci_low=ratios[int(0.025 * (args.bootstrap - 1))],
+                                     gain_ci_high=ratios[int(0.975 * (args.bootstrap - 1))]))
     (directory / 'analysis.json').write_text(json.dumps({'bootstrap_samples': args.bootstrap, 'seed': args.seed,
-         'method': 'percentile bootstrap; independent resampling of sequential and MPI times'}, indent=2) + '\n')
+         'method': 'percentile bootstrap; independent resampling of the two groups in each ratio'}, indent=2) + '\n')
     print(f'Resumo: {directory / "summary.csv"}')
 
 

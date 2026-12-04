@@ -19,3 +19,4 @@ python3 experiments/run.py --launcher slurm --output "results/job-${SLURM_JOB_ID
   --srun-options="${SRUN_OPTIONS:-}"
 python3 experiments/analyze.py "results/job-${SLURM_JOB_ID}"
 Rscript experiments/plot.R "results/job-${SLURM_JOB_ID}"
+printf '%s\n' 'Coleta, análise e gráficos concluídos.' > "results/job-${SLURM_JOB_ID}/FINISHED"
