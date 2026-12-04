@@ -20,10 +20,10 @@ $(BUILD_DIR)/matmul_mpi_optimized: matmul_mpi_optimized.c | $(BUILD_DIR)
 
 instrumented: $(BUILD_DIR)/matmul_mpi_phases $(BUILD_DIR)/matmul_mpi_optimized_phases
 
-$(BUILD_DIR)/matmul_mpi_phases: experiments/matmul_mpi_phases.c matmul_mpi.c | $(BUILD_DIR)
+$(BUILD_DIR)/matmul_mpi_phases: experiments/matmul_mpi_phases.c experiments/pin_mpi_cores.h matmul_mpi.c | $(BUILD_DIR)
 	$(MPICC) $(CFLAGS) $< -o $@
 
-$(BUILD_DIR)/matmul_mpi_optimized_phases: experiments/matmul_mpi_phases.c matmul_mpi_optimized.c | $(BUILD_DIR)
+$(BUILD_DIR)/matmul_mpi_optimized_phases: experiments/matmul_mpi_phases.c experiments/pin_mpi_cores.h matmul_mpi_optimized.c | $(BUILD_DIR)
 	$(MPICC) $(CFLAGS) -DINSTRUMENT_OPTIMIZED $< -o $@
 
 clean:

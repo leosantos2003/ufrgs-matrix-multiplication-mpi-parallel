@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "pin_mpi_cores.h"
 
 /* Linux: CPUs permitidas à thread principal, antes e depois da região medida. */
 #define CPU_LIST_LENGTH (CPU_SETSIZE * 6 + 1)
@@ -15,6 +16,7 @@ struct affinity_snapshot {
 };
 struct affinity_pair {
     struct affinity_snapshot before, after;
+    int pinned_policy;
 };
 static struct affinity_pair affinity;
 static int affinity_before_recorded;
@@ -44,6 +46,28 @@ static void capture_affinity(struct affinity_snapshot *snapshot)
         }
         offset += (size_t)written;
     }
+}
+
+static int phase_init(int *argc, char ***argv)
+{
+    int rc = MPI_Init(argc, argv);
+    if (rc != MPI_SUCCESS) return rc;
+    const char *policy = getenv("MATMUL_AFFINITY_POLICY");
+    int selected = (!policy || strcmp(policy, "baseline") == 0) ? 0 :
+                   (strcmp(policy, "pinned") == 0 ? 1 : -1);
+    int minimum, maximum;
+    /* Verificação coletiva evita que políticas inconsistentes bloqueiem o
+     * comunicador local. Tudo ocorre antes da região cronometrada. */
+    MPI_Allreduce(&selected, &minimum, 1, MPI_INT, MPI_MIN, MPI_COMM_WORLD);
+    MPI_Allreduce(&selected, &maximum, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+    if (minimum < 0 || minimum != maximum) {
+        fprintf(stderr, "Política de afinidade inválida ou inconsistente entre ranks.\n");
+        MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
+    }
+    if (!selected) return rc;
+    affinity.pinned_policy = 1;
+    pin_distinct_physical_cores();
+    return rc;
 }
 
 static int phase_barrier(MPI_Comm comm)
@@ -152,11 +176,12 @@ static int phase_finalize(void)
                 double *v = all + (size_t)p * 5;
                 printf("PHASE rank=%d host=%s broadcast=%.17g scatter=%.17g "
                        "compute=%.17g gather=%.17g total=%.17g "
-                       "cpu_before=%d cpus_before=%s cpu_after=%d cpus_after=%s\n", p,
+                       "cpu_before=%d cpus_before=%s cpu_after=%d cpus_after=%s policy=%s\n", p,
                        names + (size_t)p * MPI_MAX_PROCESSOR_NAME,
                        v[0], v[1], v[2], v[3], v[4],
                        affinities[p].before.cpu, affinities[p].before.cpus,
-                       affinities[p].after.cpu, affinities[p].after.cpus);
+                       affinities[p].after.cpu, affinities[p].after.cpus,
+                       affinities[p].pinned_policy ? "pinned" : "baseline");
             }
         }
         free(all);
@@ -167,6 +192,7 @@ static int phase_finalize(void)
 }
 
 /* O compilador inclui a fonte real e troca apenas estas chamadas. */
+#define MPI_Init phase_init
 #define MPI_Bcast phase_bcast
 #define MPI_Barrier phase_barrier
 #define MPI_Scatterv phase_scatterv

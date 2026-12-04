@@ -75,7 +75,40 @@ Por exemplo, na otimizada com oito processos, o tempo médio do rank 1 no broadc
 
 Os resultados individuais estão em [`raw.csv`](../results/phases-job-843149/raw.csv), os tempos agregados por execução em [`runs.csv`](../results/phases-job-843149/runs.csv), o resumo em [`summary.csv`](../results/phases-job-843149/summary.csv) e a configuração em [`metadata.json`](../results/phases-job-843149/metadata.json). A instrumentação introduz chamadas de relógio e foi executada em outra alocação; use o job **843126** para os ganhos principais. O [diagnóstico por fase e afinidade](DIAGNOSTICO_FASES_MPI.md) explica como executar uma nova coleta que também registra as máscaras efetivas.
 
-Ainda é útil repetir a grade em outra alocação e investigar a afinidade efetiva dos ranks. Não some máximos de fases obtidos em ranks diferentes e não atribua a um transporte ou componente específico uma causa que não foi medida.
+## Afinidade e fases: job 843277
+
+O job **843277** repetiu o diagnóstico de `N = 1024` em `hype2` e `hype3`, com 4 e 8 processos e um ou dois nodos, acrescentando amostras de afinidade. A validação, as 40 medições e o resumo foram concluídos. O padrão do diagnóstico anterior reapareceu: na versão otimizada em dois nodos, o broadcast mais a distribuição no rank de maior tempo total local passaram de **112,4 ms com quatro processos para 313,9 ms com oito**; o cálculo aproximado caiu de **85,8 ms para 50,6 ms**, enquanto o total passou de **238,8 ms para 407,7 ms**. São médias de cinco repetições com executáveis instrumentados, não as medições principais de ganho.
+
+As **240 amostras por rank** registraram máscara de afinidade contendo todas as CPUs lógicas `0–39` do nodo, tanto antes da barreira inicial quanto após a região medida, embora `--cpu-bind=verbose,cores` tenha sido solicitado. Em **104 das 240 amostras**, a CPU observada depois era diferente da observada antes. Isso não determina quando uma eventual mudança ocorreu, nem prova disputa simultânea de núcleos. Também não identifica qual componente estabeleceu as máscaras. Com quatro processos havia 2 ranks por nodo; com oito, 4 por nodo. As máscaras e CPUs estão em [`raw.csv`](../results/phases-job-843277/raw.csv) e as possíveis sobreposições em [`affinity_runs.csv`](../results/phases-job-843277/affinity_runs.csv); configuração e topologia estão em [`metadata.json`](../results/phases-job-843277/metadata.json).
+
+A afinidade ampla é uma hipótese adicional, não uma causa demonstrada da piora. O experimento do job 843301, descrito a seguir, comparou a política observada com uma fixação explícita a núcleos distintos. Não some máximos de fases de ranks diferentes nem atribua a um transporte ou componente específico uma causa que não foi medida.
+
+## Comparação de afinidade: job 843301
+
+O job **843301** comparou as políticas `baseline` e `pinned` na mesma alocação, nos nodos `hype2` e `hype3`, com `N = 1024`, ambas as versões MPI, quatro e oito processos, um ou dois nodos e cinco repetições por configuração. A ordem das 16 configurações foi embaralhada em cada repetição. O Slurm registrou conclusão `COMPLETED`, código `0:0`, e o arquivo principal de erros está vazio. O marcador `COMPLETE` registra a conclusão da validação, das **80 medições** e do resumo. Os hashes dos fontes e scripts registrados em `metadata.json` coincidem com os arquivos locais conferidos após a coleta.
+
+Em `baseline`, as 240 amostras por rank tinham todas as CPUs lógicas `0–39` permitidas antes e depois da região medida. Em `pinned`, as 240 amostras tinham uma única CPU permitida, com núcleos físicos distintos para os ranks do mesmo nodo e máscaras iguais nos dois instantes. Isso valida o contraste observado nesses instantes, mas não prova que as máscaras permaneceram inalteradas em todo o intervalo. Na política padrão, a sobreposição das máscaras indica possibilidade de compartilhamento de núcleos, não execução simultânea no mesmo núcleo.
+
+Os tempos totais abaixo são **média ± desvio padrão em milissegundos**; a variação é `100 × (média pinned / média baseline − 1)`. Cada média usa cinco execuções instrumentadas.
+
+| Versão | Nodos | Processos | Baseline | Pinned | Variação do tempo |
+|---|---:|---:|---:|---:|---:|
+| Referência | 1 | 4 | 302,701 ± 23,108 | 357,566 ± 5,481 | +18,1% |
+| Referência | 1 | 8 | 194,427 ± 6,564 | 201,395 ± 4,120 | +3,6% |
+| Referência | 2 | 4 | 416,735 ± 2,630 | 421,284 ± 1,689 | +1,1% |
+| Referência | 2 | 8 | 495,982 ± 6,338 | 519,913 ± 3,238 | +4,8% |
+| Otimizada | 1 | 4 | 150,791 ± 42,080 | 182,441 ± 2,515 | +21,0% |
+| Otimizada | 1 | 8 | 132,678 ± 24,675 | 165,498 ± 1,209 | +24,7% |
+| Otimizada | 2 | 4 | 234,509 ± 0,948 | 237,891 ± 2,223 | +1,4% |
+| Otimizada | 2 | 8 | 403,811 ± 9,952 | 433,171 ± 9,716 | +7,3% |
+
+A política `pinned` aumentou o tempo médio em todas as oito configurações desta coleta. Nos casos otimizados em um nodo, os desvios padrão foram menores com fixação, mas as médias de `baseline` foram influenciadas por tempos individuais bastante variáveis: **104,3–187,9 ms** com quatro processos e **106,8–158,7 ms** com oito. As cinco repetições de cada configuração ocorreram numa única alocação; os resultados não garantem o mesmo comportamento em outras alocações.
+
+Em dois nodos, na versão otimizada e no rank de maior tempo total local de cada execução, a soma de broadcast e distribuição em `baseline` passou de **109,307 ± 1,032 ms** com quatro processos para **297,937 ± 10,570 ms** com oito; o cálculo aproximado caiu de **86,373 ± 0,905 ms** para **47,574 ± 2,687 ms**. Com `pinned`, os valores de broadcast mais distribuição foram **109,943 ± 1,297 ms** e **294,432 ± 6,052 ms**, respectivamente. A fixação testada não eliminou a degradação ao aumentar o número de processos. As chamadas coletivas podem incluir espera, de modo que os valores não isolam transferência de rede nem estabelecem a causa exata.
+
+A fixação escolheu CPUs `0–7`, todas no mesmo socket e domínio NUMA de cada nodo nesta alocação. Ela também pode afetar a localização da memória e não controla threads auxiliares do MPI. Assim, a conclusão vale para **esta política de fixação**, não para todas as distribuições de processos ou políticas de memória. Recomenda-se manter a configuração do experimento principal e apresentar o teste como investigação complementar, sem incorporar essa fixação ao código final com base nesses resultados.
+
+Os dados estão em [`affinity_comparison.csv`](../results/affinity-job-843301/affinity_comparison.csv), [`runs.csv`](../results/affinity-job-843301/runs.csv), [`raw.csv`](../results/affinity-job-843301/raw.csv), [`affinity_runs.csv`](../results/affinity-job-843301/affinity_runs.csv) e [`metadata.json`](../results/affinity-job-843301/metadata.json); comandos e saídas individuais estão em [`logs/`](../results/affinity-job-843301/logs/). Os dados e os logs Slurm são ignorados pelo Git e devem ser preservados separadamente. O [guia de diagnóstico](DIAGNOSTICO_FASES_MPI.md#comparação-controlada-de-afinidade) descreve a instrumentação e a reprodução e apresenta [aprofundamentos opcionais](DIAGNOSTICO_FASES_MPI.md#aprofundamentos-opcionais) sobre transporte, coletivas, outras alocações e NUMA. A comparação principal entre versões continua sendo a do job **843126**.
 
 ## Como repetir o experimento
 

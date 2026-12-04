@@ -42,7 +42,7 @@ Os dados em `results/` e os logs Slurm são ignorados pelo Git: copie-os e prese
 
 ## Investigar os gargalos
 
-O [diagnóstico por fase e afinidade](docs/DIAGNOSTICO_FASES_MPI.md) mede broadcast, distribuição, cálculo e coleta por rank em executáveis instrumentados separados, com validação e resumos próprios. O job 843149 identificou aumento nos tempos de broadcast e distribuição com oito processos em dois nodos. A instrumentação atual também registra as máscaras de afinidade em uma nova coleta, sem substituir os dados do job 843126.
+O [diagnóstico por fase e afinidade](docs/DIAGNOSTICO_FASES_MPI.md) mede broadcast, distribuição, cálculo e coleta por rank em executáveis instrumentados separados. O job 843149 identificou aumento nos tempos de broadcast e distribuição com oito processos em dois nodos; o job 843277 registrou máscaras amplas de afinidade. No job 843301, a fixação testada a núcleos físicos distintos não melhorou os tempos médios nem eliminou a degradação. Esses diagnósticos complementam, sem substituir, os dados do job 843126; os resultados e logs são ignorados pelo Git e devem ser preservados separadamente.
 
 ## Documentação
 
