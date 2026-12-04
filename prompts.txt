@@ -1,0 +1,1 @@
+Produzir uma implementação MPI de alto desempenho do código C fornecido.
