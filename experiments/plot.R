@@ -81,11 +81,11 @@ for (i in seq_len(nrow(configs))) {
     par(mar=c(5.0, 8.2, 5.2, 1.4), mgp=c(2.7, 0.8, 0), las=1, family='sans', yaxs='i')
     plot(seq_len(nrow(sample)), sample$seconds, type='b', pch=16, col='#0072B2',
          ylim=c(0, max(sample$seconds) * 1.15), xaxt='n', xlab='Ordem nesta configuração', ylab='',
-         main=sprintf('Tempos individuais • N = %d • %s', config$n, label))
+         main=sprintf('Tempos individuais • N = %d', config$n))
     mtext('Tempo de execução (s)', side=2, line=6.3, las=0)
-    mtext('Execuções na ordem de coleta; linhas apenas destacam a sequência', side=3, line=0.7, cex=0.8)
+    mtext(sprintf('%s • execuções na ordem de coleta', label), side=3, line=0.7, cex=0.8)
     ticks <- pretty(c(1, nrow(sample)), n=8)
-    axis(1, at=ticks[ticks >= 1 & ticks <= nrow(sample)])
+    axis(1, at=ticks[ticks >= 1 & ticks <= nrow(sample) & ticks == floor(ticks)])
     box(bty='l')
     dev.off()
   }

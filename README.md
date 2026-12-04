@@ -18,6 +18,7 @@ Os comandos acima são para execução local. Para o PCAD, o script [`experiment
 
 - [Código MPI](docs/MATMUL_MPI.md): dados, distribuição, comunicação e limites da medição.
 - [Teste no Hype e próximos experimentos](docs/AVALIACAO_HYPE.md): resultados do job 842740 e instruções para continuar.
+- [Diagnóstico MPI no Hype](docs/DIAGNOSTICO_MPI_HYPE.md): falha multinodo, testes e configuração usada.
 - [Oportunidades de otimização](docs/OPORTUNIDADES_OTIMIZACAO.md): hipóteses e formas de avaliação.
 
 Cada job salva dados em `results/job-ID/`: `raw.csv`, `summary.csv`, metadados, logs e gráficos. Essa pasta está ignorada pelo Git; preserve os dados brutos e os logs do Slurm para a entrega.
