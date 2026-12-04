@@ -8,7 +8,6 @@ build/
 experiments/__pycache__/
 matmul-*.out
 matmul-*.err
-figuras-relatorio/
 docs/
 # Tutorial pessoal de acesso ao PCAD
 /docs/TUTORIAL_HYPE.md

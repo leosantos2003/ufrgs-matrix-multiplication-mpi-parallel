@@ -1,4 +1,4 @@
-# Trabalho 3 — Multiplicação de matrizes com MPI
+# Trabalho de MPI — Multiplicação de matrizes
 
 ## Aplicação e implementação de referência
 
